@@ -3015,7 +3015,8 @@ bool validate_SENC_server(void)
     // Check to see if the server function is available
     if(g_serverProc){
         bool bAvail = false;
-        int nLoop = 10;
+        // Poll every 50 ms, for up to 10 s, until the server answers.
+        int nLoop = 200;
 
         wxString tmsg;
         while(nLoop){
@@ -3024,8 +3025,9 @@ bool validate_SENC_server(void)
                 tmsg.Printf(_T(" nLoop: %d"), nLoop);
                 if (g_debugLevel)
                     printf("      validate_SENC_server, retry: %d \n", nLoop);
-                wxLogMessage(_T("Available FALSE, retry...") + tmsg);
-                wxSleep(1);
+                if (nLoop % 20 == 0)
+                    wxLogMessage(_T("Available FALSE, retry...") + tmsg);
+                wxMilliSleep(50);
             }
             else{
                 bAvail = true;
